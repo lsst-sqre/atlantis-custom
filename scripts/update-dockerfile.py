@@ -1,8 +1,9 @@
-"""Update image tags on FROM lines in the Dockerfile to their latest versions.
+"""Update image tags on FROM lines in the Dockerfile to their latest releases.
 
-Only FROM lines whose tag is a plain release version (``1.2.3`` or
-``v1.2.3``) are updated, and only to another plain release version with the
-same prefix, so pre-releases and variant tags like ``-alpine`` are ignored.
+Only release versions (``1.2.3`` or ``v1.2.3``) are updated, and only to
+another release with the same ``v`` prefix, so pre-releases are ignored, and
+a tag with a variant suffix, such as ``v1.2.3-debian``, is only updated to a
+release with the same suffix.
 Tags are listed with `crane <https://github.com/google/go-containerregistry>`__,
 which mise installs.
 """
@@ -15,8 +16,8 @@ from pathlib import Path
 DOCKERFILE = Path(__file__).parent.parent / "Dockerfile"
 
 FROM_RE = re.compile(
-    r"^(?P<prefix>FROM\s+(?:--platform=\S+\s+)?)"
-    r"(?P<image>[^\s:@$]+):(?P<v>v?)(?P<version>\d+\.\d+\.\d+)"
+    r"^(?P<prefix>FROM\s+(?:--platform=\S+\s+)?(?P<image>[^\s:@$]+):)"
+    r"(?P<v>v?)(?P<version>\d+\.\d+\.\d+)(?P<variant>-[A-Za-z0-9.]+)?"
     r"(?P<suffix>(?:\s.*)?)$"
 )
 
@@ -25,11 +26,11 @@ def parse(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
 
 
-def latest_version(image: str, v: str) -> str | None:
+def latest_version(image: str, v: str, variant: str) -> str | None:
     result = subprocess.run(
         ["crane", "ls", image], capture_output=True, text=True, check=True
     )
-    tag_re = re.compile(rf"^{v}(\d+\.\d+\.\d+)$")
+    tag_re = re.compile(rf"^{v}(\d+\.\d+\.\d+){re.escape(variant)}$")
     versions = [
         m.group(1)
         for tag in result.stdout.split()
@@ -45,11 +46,12 @@ def main() -> int:
         if not (m := FROM_RE.match(line.rstrip("\n"))):
             continue
         image, v, current = m["image"], m["v"], m["version"]
-        latest = latest_version(image, v)
+        variant = m["variant"] or ""
+        latest = latest_version(image, v, variant)
         if latest is None or parse(latest) <= parse(current):
             continue
-        print(f"{image}: {v}{current} -> {v}{latest}")
-        lines[i] = f"{m['prefix']}{image}:{v}{latest}{m['suffix']}\n"
+        print(f"{image}: {v}{current}{variant} -> {v}{latest}{variant}")
+        lines[i] = f"{m['prefix']}{v}{latest}{variant}{m['suffix']}\n"
         changed = True
     if changed:
         DOCKERFILE.write_text("".join(lines))
