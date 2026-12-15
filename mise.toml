@@ -2,3 +2,4 @@
 python = "latest"
 hadolint = "latest"
 uv = "latest"
+crane = "latest"
