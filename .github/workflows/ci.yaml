@@ -39,14 +39,6 @@ jobs:
     needs: [lint]
     timeout-minutes: 10
 
-    # Build the image for every pull request so that dependency updates are
-    # tested before they merge, but only push tagged releases and pull
-    # requests from ticket branches. This will still push for pull requests
-    # from untrusted repositories whose branch names match our tickets/*
-    # branch convention, but in this case the push will fail with an error
-    # since the secret won't be set.
-    if: github.event_name != 'merge_group'
-
     steps:
       - uses: actions/checkout@v7
         with:
