@@ -3,3 +3,6 @@ python = "latest"
 hadolint = "latest"
 uv = "latest"
 crane = "latest"
+# The release assets are bare binaries named after the platform, such as
+# linux-amd64, so bin gives the installed command its name.
+"github:github/gh-actions-lock" = { version = "latest", bin = "gh-actions-lock" }

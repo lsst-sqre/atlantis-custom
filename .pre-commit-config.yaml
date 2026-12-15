@@ -15,3 +15,12 @@ repos:
   rev: v2.16.1
   hooks:
   - id: hadolint
+
+- repo: local
+  hooks:
+  - id: actions-lock
+    name: Check GitHub Actions lockfile coverage
+    language: system
+    entry: gh-actions-lock --verify-local
+    pass_filenames: false
+    always_run: true
