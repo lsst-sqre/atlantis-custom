@@ -1,15 +1,9 @@
-ARG ATLANTIS_VERSION="v0.48.1"
-ARG SENTRY_CLI_VERSION="3.8.0"
+# Each tool is pulled from its upstream image in its own stage so that Renovate
+# can track every version in this file. Tools without an upstream image can be
+# installed with an ARG annotated with a "# renovate:" comment instead; see
+# https://docs.renovatebot.com/presets-customManagers/#custommanagersdockerfileversions
+FROM getsentry/sentry-cli:3.8.0 AS sentry-cli
 
-FROM ghcr.io/runatlantis/atlantis:${ATLANTIS_VERSION}
+FROM ghcr.io/runatlantis/atlantis:v0.48.1
 
-# hadolint ignore=DL3066
-USER root
-
-# Sentry CLI
-SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
-RUN curl -sL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION="${SENTRY_CLI_VERSION}" sh
-
-# Don't want atlantis running as root
-# hadolint ignore=DL3066
-USER atlantis
+COPY --from=sentry-cli /bin/sentry-cli /usr/local/bin/sentry-cli
