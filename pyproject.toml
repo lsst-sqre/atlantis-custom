@@ -7,8 +7,7 @@ requires-python = ">=3.13"
 
 [dependency-groups]
 repo = [
-    "pre-commit",
-    "pre-commit-uv",
+    "prek",
     "scriv",
 ]
 

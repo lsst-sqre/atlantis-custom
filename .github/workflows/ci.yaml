@@ -36,8 +36,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Run pre-commit
-        run: uv run --only-group=repo pre-commit run --all-files
+      - name: Run prek
+        run: uv run --only-group=repo prek run --all-files
 
   build:
     runs-on: ubuntu-latest

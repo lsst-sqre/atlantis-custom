@@ -9,7 +9,7 @@ help:
 .PHONY: init
 init:
 	uv sync --frozen --all-groups
-	uv run pre-commit install
+	uv run prek install
 
 .PHONY: update
 update: update-tools update-deps update-dockerfile init
@@ -21,7 +21,7 @@ update-tools:
 .PHONY: update-deps
 update-deps:
 	uv lock --upgrade
-	uv run --only-group=repo pre-commit autoupdate
+	uv run --only-group=repo prek update
 
 .PHONY: update-dockerfile
 update-dockerfile:
