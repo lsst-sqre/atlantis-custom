@@ -1,0 +1,34 @@
+#:schema https://www.schemastore.org/prek.json
+[update]
+freeze = true
+
+[[repos]]
+repo = "builtin"
+hooks = [
+    { id = "check-merge-conflict" },
+    { id = "check-toml" },
+    { id = "check-yaml" },
+    { id = "end-of-file-fixer" },
+    { id = "trailing-whitespace" },
+]
+
+[[repos]]
+repo = "https://github.com/astral-sh/uv-pre-commit"
+rev = "2eebb15a678f00f4bbce9fd2eea72aa5213b3dbd"  # frozen: 0.13.15
+hooks = [{ id = "uv-lock" }]
+
+[[repos]]
+repo = "https://github.com/hadolint/hadolint"
+rev = "362774a60f0f9bec4aabb7c6c367a7c40630ee00"  # frozen: v2.16.1
+hooks = [{ id = "hadolint" }]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "actions-lock"
+name = "Check GitHub Actions lockfile coverage"
+language = "system"
+entry = "gh-actions-lock --verify-local"
+pass_filenames = false
+always_run = true

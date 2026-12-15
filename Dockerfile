@@ -1,15 +1,12 @@
-ARG ATLANTIS_VERSION="v0.48.1"
-ARG SENTRY_CLI_VERSION="3.8.0"
+# Every version in this file must be a tag on a FROM line, so that Renovate
+# and scripts/update-dockerfile.py can update it: copy each tool from its
+# upstream image in a named stage.
+FROM getsentry/sentry-cli:4.8.0 AS sentry-cli
 
-FROM ghcr.io/runatlantis/atlantis:${ATLANTIS_VERSION}
+# The Debian variant of the Atlantis image, because Sentry CLI needs glibc.
+FROM ghcr.io/runatlantis/atlantis:v0.50.0-debian
 
-# hadolint ignore=DL3066
-USER root
+COPY --from=sentry-cli /usr/local/bin/sentry /usr/local/bin/sentry
 
-# Sentry CLI
-SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
-RUN curl -sL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION="${SENTRY_CLI_VERSION}" sh
-
-# Don't want atlantis running as root
-# hadolint ignore=DL3066
-USER atlantis
+# Fail the build if the binary can't run on this base image.
+RUN SENTRY_CLI_NO_UPDATE_CHECK=1 sentry --version
